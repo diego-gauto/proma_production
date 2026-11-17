@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AppTopBar } from "../../components/layout/AppTopBar/AppTopBar";
 import { isUnauthorizedError, LoginResponse } from "../../lib/api/client";
 import { CustomerOrder, listCustomerOrders } from "../../lib/api/customer-orders.api";
@@ -55,6 +56,7 @@ function statusLabel(status: CustomerOrder["status"]): string {
 }
 
 export default function PedidosPage() {
+  const router = useRouter();
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [search, setSearch] = useState("");
   const [draftSearch, setDraftSearch] = useState("");
@@ -129,7 +131,7 @@ export default function PedidosPage() {
                   const progress = progressOf(order);
                   const compliance = complianceOf(order);
                   const dueIn = daysUntil(order.probableDispatchAt);
-                  return <tr key={order.id}>
+                  return <tr key={order.id} className={styles.clickableRow} onClick={() => router.push("/pedidos/" + encodeURIComponent(order.internalCode))} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") router.push("/pedidos/" + encodeURIComponent(order.internalCode)); }} tabIndex={0}>
                     <td><Link className={styles.orderCode} href={"/pedidos/" + encodeURIComponent(order.internalCode)}>{order.internalCode}</Link></td>
                     <td><strong>{order.client.businessName}</strong></td>
                     <td>{formatDate(order.createdAt)}</td>
