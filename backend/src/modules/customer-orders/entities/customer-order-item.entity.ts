@@ -4,12 +4,14 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Article } from '../../articles/entities/article.entity';
 import { CustomerOrderItemStatus } from '../domain/customer-order-item-status';
 import { CustomerOrder } from './customer-order.entity';
+import { CustomerOrderOperation } from './customer-order-operation.entity';
 
 @Entity('customer_order_items')
 export class CustomerOrderItem {
@@ -41,6 +43,9 @@ export class CustomerOrderItem {
     default: CustomerOrderItemStatus.PENDIENTE,
   })
   status!: CustomerOrderItemStatus;
+
+  @OneToMany(() => CustomerOrderOperation, (operation) => operation.customerOrderItem, { cascade: ['insert', 'update'] })
+  operations!: CustomerOrderOperation[];
 
   @Column({ name: 'notes', type: 'text', nullable: true })
   notes?: string | null;
