@@ -119,7 +119,7 @@ export default function PedidosPage() {
         ) : orders.length ? (
           <div className={styles.tableFrame}>
             <table className={styles.table}>
-              <thead><tr><th>Pedido</th><th>Cliente</th><th>Alta</th><th>Días</th><th>Despacho</th><th>Avance</th><th>Cumplimiento</th><th>Estado</th></tr></thead>
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Alta</th><th>Días</th><th>Despacho</th><th>Avance</th><th>Semáforo</th><th>Estado</th></tr></thead>
               <tbody>
                 {orders.map((order) => {
                   const progress = progressOf(order);
