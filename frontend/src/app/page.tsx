@@ -401,6 +401,10 @@ function HomeContent() {
   }
 
   function handleTopBarNavigation(section: AppTopBarSection) {
+    if (section === "cuts") {
+      router.push("/ordenes");
+      return;
+    }
     if (section === "masters") {
       navigateToView("masters", active);
       return;

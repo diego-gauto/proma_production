@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FormEvent, ReactNode } from "react";
 import styles from "./AppTopBar.module.css";
 
-export type AppTopBarSection = "orders" | "sectors" | "masters" | "stock";
+export type AppTopBarSection = "orders" | "cuts" | "sectors" | "masters" | "stock";
 
 export type AppTopBarProps = {
   activeSection: AppTopBarSection;
@@ -25,6 +25,7 @@ export type AppTopBarProps = {
 
 const navItems: { section: AppTopBarSection; label: string; href: string; iconClass: string }[] = [
   { section: "orders", label: "Pedidos", href: "/pedidos", iconClass: styles.iconOrders },
+  { section: "cuts", label: "Cortes", href: "/ordenes", iconClass: styles.iconCuts },
   { section: "sectors", label: "Sectores", href: "/sectores", iconClass: styles.iconSectors },
   { section: "masters", label: "Gestión", href: "/gestion", iconClass: styles.iconManagement },
   { section: "stock", label: "Stock", href: "/stock", iconClass: styles.iconStock },

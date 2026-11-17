@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppTopBar } from "../../components/layout/AppTopBar/AppTopBar";
 import { isUnauthorizedError, LoginResponse } from "../../lib/api/client";
@@ -25,9 +25,9 @@ function daysUntil(value: string | null | undefined): number | null {
   return Math.ceil((new Date(value).getTime() - Date.now()) / 86_400_000);
 }
 
-function formatDate(value: string | null | undefined, withTime = false): string {
+function formatDate(value: string | null | undefined): string {
   if (!value) return "Sin definir";
-  return withTime ? new Date(value).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : new Date(value).toLocaleDateString("es-AR", { dateStyle: "short" });
+  return new Date(value).toLocaleDateString("es-AR", { dateStyle: "short" });
 }
 
 function progressOf(order: CustomerOrder): { completed: number; requested: number; percentage: number } {
@@ -36,13 +36,17 @@ function progressOf(order: CustomerOrder): { completed: number; requested: numbe
   return { requested, completed, percentage: requested ? Math.min(100, Math.round((completed / requested) * 100)) : 0 };
 }
 
-function semaphoreOf(order: CustomerOrder): Semaphore {
+function complianceOf(order: CustomerOrder): Semaphore {
   if (order.status === "COMPLETO") return "green";
   const dueIn = daysUntil(order.probableDispatchAt);
   const progress = progressOf(order);
   if (dueIn !== null && dueIn < 0) return "red";
   if (progress.completed > 0 || (dueIn !== null && dueIn <= 3)) return "yellow";
   return "green";
+}
+
+function complianceLabel(value: Semaphore): string {
+  return value === "red" ? "Atrasado" : value === "yellow" ? "En seguimiento" : "En término";
 }
 
 function statusLabel(status: CustomerOrder["status"]): string {
@@ -52,7 +56,9 @@ function statusLabel(status: CustomerOrder["status"]): string {
 export default function PedidosPage() {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"TODOS" | CustomerOrder["status"]>("TODOS");
+  const [draftSearch, setDraftSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<LoginResponse["user"] | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -63,6 +69,7 @@ export default function PedidosPage() {
       setLoading(false);
       return;
     }
+    setCurrentUser(current.user);
     setLoading(true);
     void listCustomerOrders(current.accessToken, search)
       .then((response) => setOrders(response.items))
@@ -70,71 +77,75 @@ export default function PedidosPage() {
       .finally(() => setLoading(false));
   }, [search]);
 
-  const visibleOrders = useMemo(() => statusFilter === "TODOS" ? orders : orders.filter((order) => order.status === statusFilter), [orders, statusFilter]);
   const totals = useMemo(() => ({
-    total: orders.length,
-    active: orders.filter((order) => order.status === "ACTIVO").length,
-    complete: orders.filter((order) => order.status === "COMPLETO").length,
-    attention: orders.filter((order) => semaphoreOf(order) === "red").length,
+    requested: orders.reduce((sum, order) => sum + order.items.reduce((itemsSum, item) => itemsSum + item.requestedQuantity, 0), 0),
+    completed: orders.reduce((sum, order) => sum + order.items.reduce((itemsSum, item) => itemsSum + item.completedQuantity, 0), 0),
   }), [orders]);
+
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSearch(draftSearch.trim());
+    setSearchOpen(false);
+  }
+
+  function clearSearch() {
+    setDraftSearch("");
+    setSearch("");
+    setSearchOpen(false);
+  }
+
+  function logout() {
+    window.localStorage.removeItem("proma-session");
+    window.location.assign("/");
+  }
 
   return (
     <main className={styles.page}>
-      <AppTopBar activeSection="orders" />
+      <AppTopBar activeSection="orders" userFullName={currentUser?.fullName} userEmail={currentUser?.email} onLogout={logout} />
       <div className={styles.shell}>
         <header className={styles.header}>
-          <div>
-            <p className={styles.breadcrumb}>Gestión comercial / Seguimiento</p>
-            <h1>Pedidos</h1>
-            <p className={styles.subtitle}>La vista completa de lo solicitado por cada cliente y de su avance operativo.</p>
+          <h1>Pedidos</h1>
+          <div className={styles.headerActions}>
+            <button className={styles.iconButton} type="button" aria-label="Buscar pedidos" title="Buscar pedidos" onClick={() => setSearchOpen(true)}><span className={styles.searchIcon} aria-hidden="true" /></button>
+            <Link className={styles.primaryButton} href="/pedidos/nuevo">+ Nuevo pedido</Link>
           </div>
-          <Link className={styles.primaryButton} href="/pedidos/nuevo">+ Nuevo pedido</Link>
         </header>
 
-        <section className={styles.summary} aria-label="Resumen de pedidos">
-          <div><strong>{totals.total}</strong><span>Total</span></div>
-          <div><strong>{totals.active}</strong><span>Activos</span></div>
-          <div><strong>{totals.complete}</strong><span>Completos</span></div>
-          <div className={totals.attention ? styles.summaryAlert : ""}><strong>{totals.attention}</strong><span>Requieren atención</span></div>
-        </section>
-
-        <section className={styles.toolbar} aria-label="Filtros de pedidos">
-          <label className={styles.searchField}><span>Buscar pedido, cliente o referencia</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="PED-2026, cliente..." /></label>
-          <label className={styles.filterField}><span>Estado</span><select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}><option value="TODOS">Todos</option><option value="BORRADOR">Borrador</option><option value="ACTIVO">Activo</option><option value="COMPLETO">Completo</option><option value="CANCELADO">Cancelado</option></select></label>
-          <span className={styles.resultCount}>{visibleOrders.length} de {orders.length} pedidos</span>
-        </section>
-
+        {search ? <div className={styles.activeSearch}>Filtro: <strong>{search}</strong><button type="button" onClick={clearSearch}>Limpiar</button></div> : null}
         {error ? <p className={styles.error} role="alert">{error}</p> : null}
+
         {loading ? (
-          <div className={styles.tableFrame}><div className={styles.loadingRow}>Cargando pedidos…</div><div className={styles.loadingRow}>Preparando composición y avance…</div></div>
-        ) : visibleOrders.length ? (
+          <div className={styles.tableFrame}><div className={styles.loadingRow}>Cargando pedidos…</div></div>
+        ) : orders.length ? (
           <div className={styles.tableFrame}>
             <table className={styles.table}>
-              <thead><tr><th>Pedido</th><th>Cliente</th><th>Alta / días</th><th>Despacho probable</th><th>Composición</th><th>Avance</th><th>Creado por</th><th>Semáforo</th><th>Estado</th></tr></thead>
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Alta</th><th>Días</th><th>Despacho</th><th>Avance</th><th>Cumplimiento</th><th>Estado</th></tr></thead>
               <tbody>
-                {visibleOrders.map((order) => {
+                {orders.map((order) => {
                   const progress = progressOf(order);
-                  const semaphore = semaphoreOf(order);
+                  const compliance = complianceOf(order);
                   const dueIn = daysUntil(order.probableDispatchAt);
                   return <tr key={order.id}>
-                    <td><Link className={styles.orderCode} href={"/pedidos/" + encodeURIComponent(order.internalCode)}>{order.internalCode}</Link><span className={styles.reference}>{order.externalCode || "Sin referencia"}</span></td>
-                    <td><strong>{order.client.businessName}</strong><span className={styles.secondaryText}>{order.client.taxId || "Sin CUIT"}</span></td>
-                    <td><strong>{formatDate(order.createdAt)}</strong><span className={styles.secondaryText}>{daysSince(order.createdAt)} días transcurridos</span></td>
-                    <td><strong>{formatDate(order.probableDispatchAt)}</strong><span className={styles.secondaryText}>{dueIn === null ? "Sin fecha" : dueIn < 0 ? "Vencido hace " + Math.abs(dueIn) + " días" : dueIn + " días restantes"}</span></td>
-                    <td><div className={styles.itemList}>{order.items.map((item) => <span key={item.id}><b>{item.article.name}</b><small>{item.article.code} · {item.completedQuantity}/{item.requestedQuantity}</small></span>)}</div></td>
+                    <td><Link className={styles.orderCode} href={"/pedidos/" + encodeURIComponent(order.internalCode)}>{order.internalCode}</Link></td>
+                    <td><strong>{order.client.businessName}</strong></td>
+                    <td>{formatDate(order.createdAt)}</td>
+                    <td className={styles.numeric}>{daysSince(order.createdAt)}</td>
+                    <td><span>{formatDate(order.probableDispatchAt)}</span><small>{dueIn === null ? "Sin fecha" : dueIn < 0 ? "Vencido" : dueIn + " días restantes"}</small></td>
                     <td><div className={styles.progressLabel}><strong>{progress.completed}/{progress.requested}</strong><span>{progress.percentage}%</span></div><div className={styles.progressTrack}><span style={{ width: String(progress.percentage) + "%" }} /></div></td>
-                    <td><strong>{order.createdBy.fullName}</strong><span className={styles.secondaryText}>{formatDate(order.createdAt, true)}</span></td>
-                    <td><span className={styles.semaphoreCell}><span className={styles.semaphore + " " + styles[semaphore]} title={semaphore === "red" ? "Pedido atrasado" : semaphore === "yellow" ? "Pedido en seguimiento" : "Pedido en curso"} /><span className={styles.semaphoreLabel}>{semaphore === "red" ? "Atención" : semaphore === "yellow" ? "Seguimiento" : "En curso"}</span></span></td>
+                    <td><span className={styles.complianceCell}><span className={styles.semaphore + " " + styles[compliance]} /><span>{complianceLabel(compliance)}</span></span></td>
                     <td><span className={styles.status + " " + styles[order.status.toLowerCase()]}>{statusLabel(order.status)}</span></td>
                   </tr>;
                 })}
               </tbody>
             </table>
+            <footer className={styles.tableFooter}>{orders.length} pedidos · {totals.completed} de {totals.requested} unidades completadas</footer>
           </div>
         ) : (
-          <section className={styles.emptyState}><div className={styles.emptyIcon}>⌕</div><h2>{orders.length ? "No hay pedidos con ese filtro" : "Todavía no hay pedidos cargados"}</h2><p>{orders.length ? "Probá cambiar el estado o limpiar la búsqueda." : "Creá el primer pedido para comenzar a registrar la composición y el avance."}</p>{!orders.length ? <Link className={styles.primaryButton} href="/pedidos/nuevo">Crear primer pedido</Link> : null}</section>
+          <section className={styles.emptyState}><h2>No hay pedidos cargados</h2><p>Creá el primer pedido para comenzar.</p><Link className={styles.primaryButton} href="/pedidos/nuevo">Crear primer pedido</Link></section>
         )}
       </div>
+
+      {searchOpen ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={() => setSearchOpen(false)}><section className={styles.searchModal} role="dialog" aria-modal="true" aria-labelledby="search-orders-title" onMouseDown={(event) => event.stopPropagation()}><div className={styles.modalHeader}><h2 id="search-orders-title">Buscar pedidos</h2><button type="button" aria-label="Cerrar búsqueda" onClick={() => setSearchOpen(false)}>×</button></div><form onSubmit={submitSearch}><label> Número de pedido o cliente<input autoFocus value={draftSearch} onChange={(event) => setDraftSearch(event.target.value)} placeholder="PED-2026-000001 o nombre del cliente" /></label><div className={styles.modalActions}><button type="button" onClick={clearSearch}>Limpiar</button><button className={styles.primaryButton} type="submit">Buscar</button></div></form></section></div> : null}
     </main>
   );
 }
