@@ -24,7 +24,7 @@ export type AppTopBarProps = {
 };
 
 const navItems: { section: AppTopBarSection; label: string; href: string; iconClass: string }[] = [
-  { section: "orders", label: "Órdenes", href: "/ordenes", iconClass: styles.iconOrders },
+  { section: "orders", label: "Pedidos", href: "/pedidos", iconClass: styles.iconOrders },
   { section: "sectors", label: "Sectores", href: "/sectores", iconClass: styles.iconSectors },
   { section: "masters", label: "Gestión", href: "/gestion", iconClass: styles.iconManagement },
   { section: "stock", label: "Stock", href: "/stock", iconClass: styles.iconStock },
@@ -66,7 +66,7 @@ export function AppTopBar({
           <strong>Control de producción</strong>
         </button>
       ) : (
-        <Link className={styles.brandButton} href="/ordenes">
+        <Link className={styles.brandButton} href="/pedidos">
           <span className={styles.brandMark} aria-hidden="true" />
           <strong>Control de producción</strong>
         </Link>
