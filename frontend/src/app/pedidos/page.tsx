@@ -8,6 +8,7 @@ import { CustomerOrder, listCustomerOrders } from "../../lib/api/customer-orders
 import styles from "./Pedidos.module.css";
 
 type Semaphore = "green" | "yellow" | "red";
+type SearchMode = "order" | "client";
 
 function getSession(): LoginResponse | null {
   if (typeof window === "undefined") return null;
@@ -57,6 +58,7 @@ export default function PedidosPage() {
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [search, setSearch] = useState("");
   const [draftSearch, setDraftSearch] = useState("");
+  const [searchMode, setSearchMode] = useState<SearchMode>("order");
   const [searchOpen, setSearchOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<LoginResponse["user"] | null>(null);
   const [error, setError] = useState("");
@@ -81,6 +83,7 @@ export default function PedidosPage() {
     requested: orders.reduce((sum, order) => sum + order.items.reduce((itemsSum, item) => itemsSum + item.requestedQuantity, 0), 0),
     completed: orders.reduce((sum, order) => sum + order.items.reduce((itemsSum, item) => itemsSum + item.completedQuantity, 0), 0),
   }), [orders]);
+  const showStatus = Boolean(search && searchMode === "client");
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,6 +94,7 @@ export default function PedidosPage() {
   function clearSearch() {
     setDraftSearch("");
     setSearch("");
+    setSearchMode("order");
     setSearchOpen(false);
   }
 
@@ -111,7 +115,7 @@ export default function PedidosPage() {
           </div>
         </header>
 
-        {search ? <div className={styles.activeSearch}>Filtro: <strong>{search}</strong><button type="button" onClick={clearSearch}>Limpiar</button></div> : null}
+        {search ? <div className={styles.activeSearch}>Búsqueda por {searchMode === "client" ? "cliente" : "número de pedido"}: <strong>{search}</strong><button type="button" onClick={clearSearch}>Limpiar</button></div> : null}
         {error ? <p className={styles.error} role="alert">{error}</p> : null}
 
         {loading ? (
@@ -119,7 +123,7 @@ export default function PedidosPage() {
         ) : orders.length ? (
           <div className={styles.tableFrame}>
             <table className={styles.table}>
-              <thead><tr><th>Pedido</th><th>Cliente</th><th>Alta</th><th>Días</th><th>Despacho</th><th>Avance</th><th>Situación</th><th>Estado</th></tr></thead>
+              <thead><tr><th>Pedido</th><th>Cliente</th><th>Alta</th><th>Días</th><th>Despacho</th><th>Avance</th><th>Situación</th>{showStatus ? <th>Estado</th> : null}</tr></thead>
               <tbody>
                 {orders.map((order) => {
                   const progress = progressOf(order);
@@ -133,7 +137,7 @@ export default function PedidosPage() {
                     <td><span>{formatDate(order.probableDispatchAt)}</span><small>{dueIn === null ? "Sin fecha" : dueIn < 0 ? "Vencido" : dueIn + " días restantes"}</small></td>
                     <td><div className={styles.progressLabel}><strong>{progress.completed}/{progress.requested}</strong><span>{progress.percentage}%</span></div><div className={styles.progressTrack}><span style={{ width: String(progress.percentage) + "%" }} /></div></td>
                     <td><span className={styles.complianceCell}><span className={styles.semaphore + " " + styles[compliance]} /><span>{complianceLabel(compliance)}</span></span></td>
-                    <td><span className={styles.status + " " + styles[order.status.toLowerCase()]}>{statusLabel(order.status)}</span></td>
+                    {showStatus ? <td><span className={styles.status + " " + styles[order.status.toLowerCase()]}>{statusLabel(order.status)}</span></td> : null}
                   </tr>;
                 })}
               </tbody>
@@ -145,7 +149,7 @@ export default function PedidosPage() {
         )}
       </div>
 
-      {searchOpen ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={() => setSearchOpen(false)}><section className={styles.searchModal} role="dialog" aria-modal="true" aria-labelledby="search-orders-title" onMouseDown={(event) => event.stopPropagation()}><div className={styles.modalHeader}><h2 id="search-orders-title">Buscar pedidos</h2><button type="button" aria-label="Cerrar búsqueda" onClick={() => setSearchOpen(false)}>×</button></div><form onSubmit={submitSearch}><label> Número de pedido o cliente<input autoFocus value={draftSearch} onChange={(event) => setDraftSearch(event.target.value)} placeholder="PED-2026-000001 o nombre del cliente" /></label><div className={styles.modalActions}><button type="button" onClick={clearSearch}>Limpiar</button><button className={styles.primaryButton} type="submit">Buscar</button></div></form></section></div> : null}
+      {searchOpen ? <div className={styles.modalBackdrop} role="presentation" onMouseDown={() => setSearchOpen(false)}><section className={styles.searchModal} role="dialog" aria-modal="true" aria-labelledby="search-orders-title" onMouseDown={(event) => event.stopPropagation()}><div className={styles.modalHeader}><h2 id="search-orders-title">Buscar pedidos</h2><button type="button" aria-label="Cerrar búsqueda" onClick={() => setSearchOpen(false)}>×</button></div><form onSubmit={submitSearch}><label>Buscar por<select value={searchMode} onChange={(event) => setSearchMode(event.target.value as SearchMode)}><option value="order">Número de pedido</option><option value="client">Cliente</option></select></label><label>Texto de búsqueda<input autoFocus value={draftSearch} onChange={(event) => setDraftSearch(event.target.value)} placeholder={searchMode === "order" ? "PED-2026-000001" : "Nombre del cliente"} /></label><div className={styles.modalActions}><button type="button" onClick={clearSearch}>Limpiar</button><button className={styles.primaryButton} type="submit">Buscar</button></div></form></section></div> : null}
     </main>
   );
 }
