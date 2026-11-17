@@ -363,6 +363,13 @@ function HomeContent() {
       );
       setSession(nextSession);
       window.localStorage.setItem("proma-session", JSON.stringify(nextSession));
+      const hasGlobalManagementPermission = nextSession.user.permissions?.some((permission) =>
+        permission.isAllowed && permission.sectorCode === null &&
+        (permission.action === "ADMINISTRAR" || permission.action === "CREAR"),
+      );
+      if (nextSession.user.role === "ADMIN" || hasGlobalManagementPermission) {
+        router.replace("/pedidos");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login invalido");
     }
