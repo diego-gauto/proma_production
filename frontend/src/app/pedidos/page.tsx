@@ -27,7 +27,7 @@ function daysUntil(value: string | null | undefined): number | null {
 
 function formatDate(value: string | null | undefined, withTime = false): string {
   if (!value) return "Sin definir";
-  return new Date(value).toLocaleDateString("es-AR", withTime ? { dateStyle: "short", timeStyle: "short" } : { dateStyle: "short" });
+  return withTime ? new Date(value).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" }) : new Date(value).toLocaleDateString("es-AR", { dateStyle: "short" });
 }
 
 function progressOf(order: CustomerOrder): { completed: number; requested: number; percentage: number } {
