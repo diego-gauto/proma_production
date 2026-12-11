@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, ReactNode } from "react";
 import styles from "./AppTopBar.module.css";
+import { GlobalAppNav } from "../GlobalAppNav/GlobalAppNav";
 
 export type AppTopBarSection = "orders" | "sectors" | "masters" | "stock";
 
@@ -59,7 +60,9 @@ export function AppTopBar({
   }
 
   return (
-    <header className={styles.topBar}>
+    <>
+      <GlobalAppNav userFullName={userFullName} userEmail={userEmail} />
+      <header className={styles.topBar}>
       {onNavigate ? (
         <button className={styles.brandButton} type="button" onClick={() => onNavigate("orders")}>
           <span className={styles.brandMark} aria-hidden="true" />
@@ -133,7 +136,8 @@ export function AppTopBar({
           </div>
         ) : null}
       </div>
-    </header>
+      </header>
+    </>
   );
 }
 

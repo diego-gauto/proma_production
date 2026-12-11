@@ -1,0 +1,22 @@
+.globalBar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; min-height: 68px; gap: 28px; padding: 0 max(16px, calc((100vw - 1480px) / 2 + 32px)); border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--background) 94%, transparent); backdrop-filter: blur(24px); }
+.brand { display: inline-flex; align-items: center; flex: 0 0 auto; width: 124px; }
+.brand img { display: block; width: 124px; height: auto; object-fit: contain; }
+.nav { display: flex; align-items: stretch; align-self: stretch; gap: 2px; min-width: 0; overflow-x: auto; }
+.link { display: inline-flex; align-items: center; gap: 7px; min-height: 68px; border-bottom: 2px solid transparent; padding: 0 12px; color: var(--muted-foreground); font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.link:hover, .link:focus-visible { background: var(--surface-raised); color: var(--foreground); outline: none; }
+.active { border-bottom-color: var(--primary); color: var(--foreground); }
+.user { display: flex; align-items: center; gap: 9px; margin-left: auto; color: var(--foreground); text-align: right; white-space: nowrap; }
+.user div { display: grid; gap: 2px; }
+.user strong { font-size: 12px; }
+.user small { color: var(--muted-foreground); font-size: 10px; }
+.avatar { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; font-weight: 800; }
+@media (max-width: 900px) { .globalBar { gap: 10px; padding-inline: 12px; } .user div { display: none; } .link { padding-inline: 9px; } }
+@media (max-width: 620px) { .brand { width: 92px; } .brand img { width: 92px; } .link { min-height: 58px; padding-inline: 7px; } .link span { display: none; } .globalBar { min-height: 58px; } }
+
+.icon { width: 16px; height: 16px; flex: 0 0 auto; background: currentColor; }
+.external { font-size: 14px; line-height: 1; }
+.ticket { mask: url("/icons/clipboard-list.svg") center / contain no-repeat; -webkit-mask: url("/icons/clipboard-list.svg") center / contain no-repeat; }
+.orders { mask: url("/icons/clipboard-list.svg") center / contain no-repeat; -webkit-mask: url("/icons/clipboard-list.svg") center / contain no-repeat; }
+.stock { mask: url("/icons/layers.svg") center / contain no-repeat; -webkit-mask: url("/icons/layers.svg") center / contain no-repeat; }
+.finance { mask: url("/icons/chart-no-axes-combined.svg") center / contain no-repeat; -webkit-mask: url("/icons/chart-no-axes-combined.svg") center / contain no-repeat; }
+.settings { mask: url("/icons/sliders-horizontal.svg") center / contain no-repeat; -webkit-mask: url("/icons/sliders-horizontal.svg") center / contain no-repeat; }
