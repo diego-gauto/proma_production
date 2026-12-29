@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { Client } from '../../clients/entities/client.entity';
 import { User } from '../../users/entities/user.entity';
-import { CustomerOrderStatus } from './customer-order.enums';
+import { CustomerOrderStatus, CustomerOrderTrackingStatus } from './customer-order.enums';
 import { CustomerOrderItem } from './customer-order-item.entity';
 
 @Entity('customer_orders')
@@ -23,6 +23,9 @@ export class CustomerOrder {
 
   @Column({ name: 'external_code', type: 'varchar', length: 80, nullable: true })
   externalCode?: string | null;
+
+  @Column({ name: 'order_date', type: 'date', nullable: true })
+  orderDate?: string | null;
 
   @ManyToOne(() => Client, { nullable: false })
   @JoinColumn({ name: 'client_id' })
@@ -40,6 +43,15 @@ export class CustomerOrder {
     default: CustomerOrderStatus.BORRADOR,
   })
   status!: CustomerOrderStatus;
+
+  @Column({
+    name: 'tracking_status',
+    type: 'enum',
+    enum: CustomerOrderTrackingStatus,
+    enumName: 'customer_order_tracking_status',
+    default: CustomerOrderTrackingStatus.A_TIEMPO,
+  })
+  trackingStatus!: CustomerOrderTrackingStatus;
 
   @Column({ name: 'probable_dispatch_at', type: 'timestamptz', nullable: true })
   probableDispatchAt?: Date | null;

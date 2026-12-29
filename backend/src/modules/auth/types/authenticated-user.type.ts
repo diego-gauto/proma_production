@@ -13,5 +13,8 @@ export type AuthenticatedUser = {
   email: string;
   role: UserRole;
   stageId?: number | null;
+  isDesign?: boolean;
+  isProduction?: boolean;
+  isExpedition?: boolean;
   permissions: AuthenticatedPermission[];
 };

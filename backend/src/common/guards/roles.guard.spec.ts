@@ -35,4 +35,21 @@ describe('RolesGuard', () => {
       false,
     );
   });
+  it("allows Production to create an operation without a CREAR permission row", () => {
+    const reflector = {
+      getAllAndOverride: jest.fn((key: string) => key === "productionAccess" ? true : key === "permissions" ? [{ action: "CREAR" }] : undefined),
+    } as unknown as Reflector;
+    const guard = new RolesGuard(reflector);
+
+    expect(guard.canActivate(contextWithUser({ role: UserRole.USER, isProduction: true, permissions: [] }))).toBe(true);
+  });
+
+  it("rejects Design from the Production-only operation creation endpoint", () => {
+    const reflector = {
+      getAllAndOverride: jest.fn((key: string) => key === "productionAccess" ? true : undefined),
+    } as unknown as Reflector;
+    const guard = new RolesGuard(reflector);
+
+    expect(guard.canActivate(contextWithUser({ role: UserRole.USER, isDesign: true, isProduction: false }))).toBe(false);
+  });
 });

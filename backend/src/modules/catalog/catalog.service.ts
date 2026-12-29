@@ -47,6 +47,7 @@ export class CatalogService {
 
   findFabrics(query: CatalogQueryDto): Promise<PaginatedResponse<Fabric>> {
     return this.findPaginated(this.fabricsRepository, query, (qb) => {
+      qb.leftJoinAndSelect('item.colors', 'colors');
       if (query.weaveType) {
         qb.andWhere('item.weave_type = :weaveType', { weaveType: query.weaveType });
       }

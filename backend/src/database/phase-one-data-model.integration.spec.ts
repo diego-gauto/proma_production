@@ -13,6 +13,7 @@ import { SupplyStockEntry } from '../modules/inventory/entities/supply-stock-ent
 import { StockAdjustment } from '../modules/inventory/entities/stock-adjustment.entity';
 import { ProviderContact } from '../modules/inventory/entities/provider-contact.entity';
 import { Fabric } from '../modules/catalog/entities/fabric.entity';
+import { FabricColor } from '../modules/catalog/entities/fabric-color.entity';
 import { SizeCurveValue } from '../modules/catalog/entities/size-curve-value.entity';
 import { SizeCurve } from '../modules/catalog/entities/size-curve.entity';
 import { Stage } from '../modules/catalog/entities/stage.entity';
@@ -77,6 +78,7 @@ describe('phase one data model', () => {
         SizeCurve,
         SizeCurveValue,
         Fabric,
+        FabricColor,
         Supply,
         User,
         UserPermission,

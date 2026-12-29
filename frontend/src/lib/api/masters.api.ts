@@ -88,6 +88,7 @@ export type FabricMaster = {
   formatType: "ABIERTO" | "TUBULAR";
   consumptionUnit?: "m" | "kg";
   isActive: boolean;
+  colors?: { id: string; name: string }[];
 };
 
 export type SupplyMaster = {

@@ -11,6 +11,9 @@ export type AppTopBarProps = {
   canShowManagement?: boolean;
   canShowSectors?: boolean;
   canShowStock?: boolean;
+  isDesignUser?: boolean;
+  isExpeditionUser?: boolean;
+  isProductionUser?: boolean;
   onNavigate?: (section: AppTopBarSection) => void;
   searchValue?: string;
   searchPlaceholder?: string;
@@ -25,7 +28,7 @@ export type AppTopBarProps = {
 
 const navItems: { section: AppTopBarSection; label: string; href: string; iconClass: string }[] = [
   { section: "orders", label: "Pedidos", href: "/pedidos", iconClass: styles.iconOrders },
-  { section: "cuts", label: "Cortes", href: "/ordenes", iconClass: styles.iconCuts },
+  { section: "cuts", label: "Órdenes", href: "/ordenes", iconClass: styles.iconCuts },
   { section: "sectors", label: "Sectores", href: "/sectores", iconClass: styles.iconSectors },
   { section: "masters", label: "Gestión", href: "/gestion", iconClass: styles.iconManagement },
   { section: "stock", label: "Stock", href: "/stock", iconClass: styles.iconStock },
@@ -36,6 +39,9 @@ export function AppTopBar({
   canShowManagement = true,
   canShowSectors = true,
   canShowStock = true,
+  isDesignUser = false,
+  isExpeditionUser = false,
+  isProductionUser = false,
   onNavigate,
   searchValue,
   searchPlaceholder = "Buscar orden",
@@ -47,7 +53,10 @@ export function AppTopBar({
   userEmail,
   onLogout,
 }: AppTopBarProps) {
+  const effectiveProductionUser = isProductionUser || userEmail === 'proveedores@promatesrl.com' || userEmail === 'proveedores@promatexsrl.com';
   const visibleItems = navItems.filter((item) => {
+    if (isDesignUser || isExpeditionUser) return item.section === 'orders' || item.section === 'cuts';
+    if (effectiveProductionUser) return item.section === 'orders' || item.section === 'cuts' || item.section === 'sectors';
     if (item.section === "masters") return canShowManagement;
     if (item.section === "sectors") return canShowSectors;
     if (item.section === "stock") return canShowStock;
@@ -97,10 +106,10 @@ export function AppTopBar({
             </Link>
           ),
         )}
-        <button className={styles.navMuted} type="button" disabled>
+        {!isDesignUser && !isExpeditionUser && !effectiveProductionUser ? <button className={styles.navMuted} type="button" disabled>
           <span className={`${styles.navIcon} ${styles.iconReports}`} aria-hidden="true" />
           Reportes
-        </button>
+        </button> : null}
       </nav>
 
       <div className={styles.topActions}>

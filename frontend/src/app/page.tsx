@@ -10,6 +10,7 @@ import { Modal } from "../components/ui/Modal/Modal";
 import { Select } from "../components/ui/Select/Select";
 import { Table } from "../components/ui/Table/Table";
 import { isUnauthorizedError, login, LoginResponse } from "../lib/api/client";
+import { getLandingPath } from "../lib/auth/landing-path";
 import {
   DashboardKanbanResponse,
   DashboardKanbanPart,
@@ -125,6 +126,7 @@ function HomeContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [session, setSession] = useState<LoginResponse | null>(null);
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
   const [mainView, setMainView] = useState<MainView>("orders");
   const [active, setActive] = useState<MasterName>("clients");
   const [items, setItems] = useState<MasterItem[]>([]);
@@ -178,15 +180,18 @@ function HomeContent() {
   useEffect(() => {
     const stored = window.localStorage.getItem("proma-session");
     if (!stored) {
+      setIsCheckingSession(false);
       return;
     }
 
     try {
-      setSession(JSON.parse(stored) as LoginResponse);
+      const storedSession = JSON.parse(stored) as LoginResponse;
+      window.location.replace(getLandingPath(storedSession.user));
     } catch {
       clearStoredSession("La sesion guardada no es valida. Ingresá nuevamente.");
+      setIsCheckingSession(false);
     }
-  }, [clearStoredSession]);
+  }, [clearStoredSession, router]);
 
   const activeResource = useMemo(
     () => resources.find((resource) => resource.key === active) ?? resources[0],
@@ -361,15 +366,8 @@ function HomeContent() {
         String(data.get("email") ?? ""),
         String(data.get("password") ?? ""),
       );
-      setSession(nextSession);
       window.localStorage.setItem("proma-session", JSON.stringify(nextSession));
-      const hasGlobalManagementPermission = nextSession.user.permissions?.some((permission) =>
-        permission.isAllowed && permission.sectorCode === null &&
-        (permission.action === "ADMINISTRAR" || permission.action === "CREAR"),
-      );
-      if (nextSession.user.role === "ADMIN" || hasGlobalManagementPermission) {
-        router.replace("/pedidos");
-      }
+      window.location.replace(getLandingPath(nextSession.user));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login invalido");
     }
@@ -401,6 +399,10 @@ function HomeContent() {
   }
 
   function handleTopBarNavigation(section: AppTopBarSection) {
+    if (section === "orders" && (session?.user.isProduction || session?.user.email === 'proveedores@promatexsrl.com')) {
+      router.push("/pedidos");
+      return;
+    }
     if (section === "cuts") {
       router.push("/ordenes");
       return;
@@ -410,6 +412,10 @@ function HomeContent() {
       return;
     }
     navigateToView(section);
+  }
+
+  if (isCheckingSession) {
+    return <main className={styles.loginPage} aria-busy="true" />;
   }
 
   if (!session) {
@@ -458,7 +464,7 @@ function HomeContent() {
       <AppTopBar
         activeSection={mainView}
         canShowManagement={visibleResources.length > 0}
-        canShowSectors={canSeeGlobalProduction}
+        canShowSectors={canSeeGlobalProduction || session.user.isProduction || ["proveedores@promatesrl.com", "proveedores@promatexsrl.com"].includes(session.user.email.toLocaleLowerCase())}
         canShowStock={canSeeGlobalProduction}
         onNavigate={handleTopBarNavigation}
         searchValue={search}
