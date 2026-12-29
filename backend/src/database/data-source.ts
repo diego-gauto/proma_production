@@ -18,7 +18,15 @@ import { AddArticleDecorationDetails1791055900000 } from './migrations/179105590
 import { AddFabricUseTypeAndConsumptionUnit1791056300000 } from './migrations/1791056300000-AddFabricUseTypeAndConsumptionUnit';
 import { AddPartDecorationLoads1791056200000 } from './migrations/1791056200000-AddPartDecorationLoads';
 import { AddPartCutLoads1791056100000 } from './migrations/1791056100000-AddPartCutLoads';
+import { CreateCustomerOrders1792000000000 } from './migrations/1792000000000-CreateCustomerOrders';
+import { AddArticleOperationType1792000001000 } from './migrations/1792000001000-AddArticleOperationType';
+import { CreateCustomerOrderOperations1792000001100 } from './migrations/1792000001100-CreateCustomerOrderOperations';
+import { AddCustomerOrderApprovalFlow1792000001200 } from './migrations/1792000001200-AddCustomerOrderApprovalFlow';
+import { AddCustomerOrderItemSizes1792000001201 } from './migrations/1792000001201-AddCustomerOrderItemSizes';
+import { AddCustomerOrderItemDesignStatus1792000001202 } from './migrations/1792000001202-AddCustomerOrderItemDesignStatus';
 import { CreateConfectionAssignments1791056500000 } from './migrations/1791056500000-CreateConfectionAssignments';
+import { AddCustomerOrderDecorationApprovalStatuses1792000002800 } from './migrations/1792000002800-AddCustomerOrderDecorationApprovalStatuses';
+import { AddFabricColors1792000002900 } from './migrations/1792000002900-AddFabricColors';
 
 config({ path: ['.env.local', '.env'] });
 
@@ -46,6 +54,14 @@ export default new DataSource({
     AddPartDecorationLoads1791056200000,
     AddFabricUseTypeAndConsumptionUnit1791056300000,
     AddDecorationLoadGarmentParts1791056400000,
+    CreateCustomerOrders1792000000000,
+    AddArticleOperationType1792000001000,
+    CreateCustomerOrderOperations1792000001100,
+    AddCustomerOrderApprovalFlow1792000001200,
+    AddCustomerOrderItemSizes1792000001201,
+    AddCustomerOrderItemDesignStatus1792000001202,
     CreateConfectionAssignments1791056500000,
+    AddCustomerOrderDecorationApprovalStatuses1792000002800,
+    AddFabricColors1792000002900,
   ],
 });

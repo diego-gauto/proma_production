@@ -9,6 +9,7 @@ import {
 import { Order } from '../../orders/entities/order.entity';
 import { ArticleDecorationPart } from './article-decoration-part.entity';
 import { ArticleSupply } from './article-supply.entity';
+import { ArticleOperationType } from './article-operation-type';
 
 @Entity('articles')
 export class Article {
@@ -23,6 +24,12 @@ export class Article {
 
   @Column({ name: 'description', type: 'text', nullable: true })
   description?: string | null;
+
+  @Column({ name: 'operation_type', type: 'enum', enum: ArticleOperationType, enumName: 'article_operation_type', default: ArticleOperationType.CORTE })
+  operationType!: ArticleOperationType;
+
+  @Column({ name: 'process_code', type: 'varchar', length: 80, nullable: true })
+  processCode?: string | null;
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;

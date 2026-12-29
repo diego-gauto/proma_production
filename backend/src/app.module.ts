@@ -9,6 +9,7 @@ import { ArticlesModule } from './modules/articles/articles.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { ClientsModule } from './modules/clients/clients.module';
+import { CustomerOrdersModule } from './modules/customer-orders/customer-orders.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -31,6 +32,7 @@ import { WorkshopsModule } from './modules/workshops/workshops.module';
     }),
     AuthModule,
     ClientsModule,
+    CustomerOrdersModule,
     WorkshopsModule,
     CatalogModule,
     ArticlesModule,

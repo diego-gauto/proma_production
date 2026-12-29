@@ -1,4 +1,5 @@
 import { AddDecorationLoadGarmentParts1791056400000 } from '../database/migrations/1791056400000-AddDecorationLoadGarmentParts';
+import { AddCustomerOrderDecorationApprovalStatuses1792000002800 } from '../database/migrations/1792000002800-AddCustomerOrderDecorationApprovalStatuses';
 import { registerAs } from '@nestjs/config';
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { InitialDummyMigration1724457600000 } from '../database/migrations/1724457600000-InitialDummyMigration';
@@ -40,6 +41,7 @@ export default registerAs('database', (): TypeOrmModuleOptions => ({
     AddPartDecorationLoads1791056200000,
     AddFabricUseTypeAndConsumptionUnit1791056300000,
     AddDecorationLoadGarmentParts1791056400000,
+    AddCustomerOrderDecorationApprovalStatuses1792000002800,
   ],
   migrationsRun: false,
   logging: process.env.NODE_ENV === 'development',

@@ -3,6 +3,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsEnum,
   IsNumber,
   IsOptional,
   IsString,
@@ -11,6 +12,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto';
+import { ArticleOperationType } from '../entities/article-operation-type';
 
 export class ArticleQueryDto extends PaginationQueryDto {}
 
@@ -72,6 +74,15 @@ export class CreateArticleDto {
   description?: string;
 
   @IsOptional()
+  @IsEnum(ArticleOperationType)
+  operationType?: ArticleOperationType;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  processCode?: string;
+
+  @IsOptional()
   @IsArray()
   @ArrayMinSize(0)
   @ValidateNested({ each: true })
@@ -100,6 +111,15 @@ export class UpdateArticleDto {
   @IsOptional()
   @IsString()
   description?: string;
+
+  @IsOptional()
+  @IsEnum(ArticleOperationType)
+  operationType?: ArticleOperationType;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  processCode?: string;
 
   @IsOptional()
   @IsArray()

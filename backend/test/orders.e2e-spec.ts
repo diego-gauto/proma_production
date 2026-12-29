@@ -307,6 +307,8 @@ describe('Orders (e2e)', () => {
       expect.objectContaining({
         partCode: 'P1',
         quantity: 20,
+        status: PartStatus.PENDIENTE,
+        currentStage: null,
         supplies: [
           expect.objectContaining({
             supply: expect.objectContaining({ id: fixture.supplyId }),
@@ -315,6 +317,7 @@ describe('Orders (e2e)', () => {
         ],
       }),
     ]);
+    expect(created.body.parts[0].events).toHaveLength(0);
     expect(created.body.article.decorationParts).toEqual([
       expect.objectContaining({ garmentPart: 'Pecho', decorationType: 'BORDADO' }),
     ]);

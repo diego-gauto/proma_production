@@ -27,6 +27,8 @@ export class ArticlesService {
       code: dto.code,
       name: dto.name,
       description: dto.description ?? null,
+      operationType: dto.operationType,
+      processCode: dto.processCode ?? null,
       supplies: await this.buildSupplies(dto.supplies ?? []),
       decorationParts: this.buildDecorationParts(dto.decorationParts ?? []),
     });
@@ -82,6 +84,12 @@ export class ArticlesService {
     }
     if (dto.description !== undefined) {
       article.description = dto.description;
+    }
+    if (dto.operationType !== undefined) {
+      article.operationType = dto.operationType;
+    }
+    if (dto.processCode !== undefined) {
+      article.processCode = dto.processCode;
     }
     if (dto.isActive === true) {
       article.deletedAt = null;

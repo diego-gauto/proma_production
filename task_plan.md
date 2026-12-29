@@ -1,25 +1,44 @@
-# Auditoría funcional del recorrido de producción
+# Restauración de cortes del pedido 9
 
 ## Objetivo
-Verificar con datos reales el recorrido completo desde altas y stock hasta Corte, Bordado, Estampado, Avíos y Confección, sin implementar nuevas reglas hasta conocer los resultados.
+Recuperar únicamente los cortes que pertenecían a PED-2026-000009, incluyendo cargas ya realizadas, sin asociar cortes de QA/Avíos.
 
 ## Fases
-- [ ] Preparar entorno y datos de prueba trazables.
-- [ ] Verificar altas de cliente, tela, stock, artículo y taller.
-- [ ] Verificar creación de orden y fechas por etapa.
-- [ ] Verificar escenarios de tela: faltante, parcial y completa.
-- [~] Verificar corte parcial, corte terminado y disponibilidad para Confección. Cierre parcial corregido y probado; falta continuar el recorrido completo.
-- [ ] Verificar Bordado, Estampado y Avíos, incluyendo bloqueos y paralelismo.
-- [ ] Verificar asignación, envío y entregas parciales de Confección.
-- [ ] Consolidar fallas, reglas faltantes y propuesta de implementación.
+- [x] Leer AGENTS y documentación obligatoria.
+- [x] Inspeccionar base actual y confirmar que los OC existentes no pertenecen al pedido 9.
+- [ ] Comparar respaldos/historial para recuperar la relación exacta.
+- [ ] Restaurar datos faltantes con una operación reversible y documentada.
+- [ ] Verificar API, base, build/tests y pantalla del pedido.
 
-## Restricciones
-- No hacer commit durante la auditoría.
-- No marcar un caso como correcto solo por HTTP 200 o por compilación.
-- Cada caso debe tener evidencia de API y, cuando corresponda, de pantalla.
+## Errores
+- El sandbox no pudo construir bubblewrap al consultar Docker; se repitió con autorización de entorno y funcionó.
 
-## Errores encontrados
-| Error | Intento | Resolución |
-| Corte parcial puede finalizarse y deja la parte `PENDIENTE` sin etapa | 1 | Pendiente de corrección y nueva prueba |
-| Respuesta de asignación incluye `assignedBy.passwordHash` | 1 | Pendiente de corrección y nueva prueba |
-|---|---:|---|
+
+## Tarea actual: navegación y listados de órdenes (2026-12-28)
+
+### Objetivo
+Hacer visible la sección `Órdenes` en la barra y separar los tres tipos de órdenes de pedidos de cliente (`CORTE`, `PROCESO` y `PREPARACION`) en listados independientes, respetando el acceso de cada usuario.
+
+### Fases
+- [x] Definir fuente de datos, permisos y casos de prueba.
+- [x] Implementar endpoint/listado y navegación.
+- [x] Verificar pruebas, build y rutas reales; la inspección visual quedó bloqueada por el sandbox.
+
+### Errores de esta tarea
+- `apply_patch` falló intermitentemente al leer el workspace por `mountinfo path is not absolute`; los cambios puntuales se verificaron con build/tests/diff.
+- `view_image` no pudo abrir la captura por el mismo bloqueo del sandbox.
+
+
+## Tarea actual: formulario de orden de corte y planilla (2026-12-28)
+
+- [x] Leer AGENTS y documentación obligatoria; preservar cambios existentes.
+- [x] Implementar modelo visual: avíos con color/aclaración; bordado y estampado solo con ubicación.
+- [x] Añadir serialización testeable de todos los campos.
+- [x] Resolver descarga XLSX sin plantilla física disponible.
+- [x] Verificar flujo real en navegador, persistencia API, XLSX, build, tests y limpieza de datos.
+
+## Resultado de verificación
+
+- Se probaron los cinco checks, tela principal/color, tela complementaria/color/uso, talle de tres dígitos, colores y aclaraciones de avíos, ubicaciones de bordado/estampado y observaciones.
+- Se creó una OC real de prueba, se verificó su API y su XLSX, y se eliminaron las dos OCs de prueba restaurando CHO2000 y GOR3040 a su snapshot previo.
+- El helper `view_image` continuó bloqueado por el sandbox; se capturó PNG y se verificaron sus dimensiones mediante CDP: modal 1026x503 dentro de viewport 1050x609, sin overflow horizontal.

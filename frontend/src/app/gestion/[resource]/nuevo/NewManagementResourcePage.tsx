@@ -132,6 +132,8 @@ const fieldConfigs: Record<MasterName, FieldConfig[]> = {
     { name: "code", label: "Artículo / código", required: true },
     { name: "name", label: "Nombre", required: true },
     { name: "description", label: "Descripción", span: "full" },
+    { name: "operationType", label: "Qué genera", kind: "select", required: true, options: [{ label: "Orden de corte", value: "CORTE" }, { label: "Orden de proceso", value: "PROCESO" }, { label: "Orden de preparación", value: "COMPRA" }] },
+    { name: "processCode", label: "Proceso", placeholder: "Bordado, estampado, cinta reflectiva" },
   ],
   users: [
     { name: "fullName", label: "Nombre", required: true },
@@ -200,7 +202,7 @@ function loadStoredSession(): LoginResponse | null {
   }
 }
 
-function NewManagementResourcePage({ resourceOverride }: { resourceOverride?: MasterName }) {
+export function NewManagementResourcePage({ resourceOverride }: { resourceOverride?: MasterName }) {
   const router = useRouter();
   const params = useParams<{ resource: string }>();
   const resource = resourceOverride ?? (params.resource as MasterName);

@@ -9,6 +9,7 @@ import {
 import { OrderPart } from '../../orders/entities/order-part.entity';
 import { OrderRequestedItem } from '../../orders/entities/order-requested-item.entity';
 import { FabricConsumptionUnit, FabricFormatType, FabricWeaveType } from './catalog.enums';
+import { FabricColor } from './fabric-color.entity';
 
 @Entity('fabrics')
 export class Fabric {
@@ -53,4 +54,7 @@ export class Fabric {
 
   @OneToMany(() => OrderPart, (part) => part.fabric)
   parts!: OrderPart[];
+
+  @OneToMany(() => FabricColor, (color) => color.fabric)
+  colors!: FabricColor[];
 }

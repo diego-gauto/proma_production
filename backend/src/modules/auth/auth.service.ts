@@ -59,11 +59,18 @@ export class AuthService {
   }
 
   private toAuthenticatedUser(user: User): AuthenticatedUser {
+    const identity = user.fullName.toLocaleLowerCase('es-AR') + ' ' + user.email.toLocaleLowerCase('es-AR');
+    const isDesign = identity.includes('diseño') || user.email.toLocaleLowerCase('es-AR') === 'produccion@promatexsrl.com';
+    const isExpedition = identity.includes('expedición') || identity.includes('expedicion');
+    const isProduction = identity.includes('producción') || identity.includes('produccion') || ['proveedores@promatesrl.com', 'proveedores@promatexsrl.com'].includes(user.email.toLocaleLowerCase('es-AR'));
     return {
       id: user.id,
       fullName: user.fullName,
       email: user.email,
       role: user.role,
+      isDesign,
+      isProduction: isProduction && !isDesign,
+      isExpedition,
       permissions: (user.permissions ?? []).map((permission) => ({
         sectorCode: permission.sectorCode,
         action: permission.action,
