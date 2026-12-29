@@ -14,6 +14,9 @@ export type LoginResponse = {
     fullName: string;
     email: string;
     role: "ADMIN" | "USER";
+    isDesign: boolean;
+    isExpedition: boolean;
+    isProduction: boolean;
     stageId?: number | null;
     permissions?: {
       sectorCode: string | null;
@@ -42,7 +45,9 @@ export async function apiRequest<T>(
   options: RequestInit & { token?: string } = {},
 ): Promise<T> {
   const headers = new Headers(options.headers);
-  headers.set("Content-Type", "application/json");
+  if (!(typeof FormData !== "undefined" && options.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
   if (options.token) {
     headers.set("Authorization", `Bearer ${options.token}`);
   }
@@ -63,6 +68,18 @@ export async function apiRequest<T>(
   }
 
   return (await response.json()) as T;
+}
+
+export async function apiDownload(path: string, token?: string): Promise<Blob> {
+  const headers = new Headers();
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API_URL}${path}`, { headers });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as { message?: string | string[] } | null;
+    const message = Array.isArray(payload?.message) ? payload.message.join(". ") : payload?.message ?? "No se pudo descargar el archivo";
+    throw new ApiError(message, response.status);
+  }
+  return response.blob();
 }
 
 export function login(email: string, password: string): Promise<LoginResponse> {

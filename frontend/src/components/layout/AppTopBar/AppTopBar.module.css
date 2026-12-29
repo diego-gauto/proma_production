@@ -148,6 +148,12 @@
   pointer-events: none;
 }
 
+.iconCuts {
+  mask: url("/icons/scissors.svg") center / contain no-repeat;
+
+  -webkit-mask: url("/icons/scissors.svg") center / contain no-repeat;
+}
+
 .iconOrders {
   mask: url("/icons/clipboard-list.svg") center / contain no-repeat;
 

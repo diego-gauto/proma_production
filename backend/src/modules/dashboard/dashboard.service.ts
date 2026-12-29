@@ -8,8 +8,8 @@ import { OrderPart } from '../orders/entities/order-part.entity';
 import { Order } from '../orders/entities/order.entity';
 import { OrderStatus, PartStatus } from '../orders/entities/order.enums';
 import { PartStageEvent } from '../orders/entities/part-stage-event.entity';
-import { PermissionAction, UserRole } from '../users/entities/user.enums';
 import { DashboardQueryDto } from './dto/dashboard-query.dto';
+import { dashboardSectorScope } from './dashboard-access';
 
 type DashboardRowType = 'SIMPLE' | 'SPLIT_PARENT' | 'SPLIT_CHILD';
 
@@ -62,7 +62,7 @@ export class DashboardService {
       .addOrderBy('parts.partCode', 'ASC')
       .getMany();
 
-    const allowedSectors = this.allowedSectors(user);
+    const allowedSectors = dashboardSectorScope(user);
     const rows = orders.flatMap((order) =>
       [...(order.parts ?? [])]
         .sort((left, right) => left.partCode.localeCompare(right.partCode))
@@ -75,7 +75,7 @@ export class DashboardService {
   }
 
   async kanban(query: DashboardQueryDto, user: AuthenticatedUser) {
-    const allowedSectors = this.allowedSectors(user);
+    const allowedSectors = dashboardSectorScope(user);
     const stages = await this.stagesRepository.find({
       order: { sequenceOrder: 'ASC' },
     });
@@ -116,7 +116,7 @@ export class DashboardService {
   }
 
   async summary(query: DashboardQueryDto, user: AuthenticatedUser) {
-    const allowedSectors = this.allowedSectors(user);
+    const allowedSectors = dashboardSectorScope(user);
     const orders = await this.ordersQuery(query)
       .leftJoinAndSelect('order.parts', 'parts')
       .leftJoinAndSelect('parts.currentStage', 'currentStage')
@@ -293,21 +293,6 @@ export class DashboardService {
       [PartStatus.FINALIZADA]: 'Finalizada',
     };
     return labels[status];
-  }
-
-  private allowedSectors(user: AuthenticatedUser): SectorCode[] | null {
-    if (user.role === UserRole.ADMIN) {
-      return null;
-    }
-    const sectors = (user.permissions ?? [])
-      .filter(
-        (permission) =>
-          permission.isAllowed &&
-          permission.action === PermissionAction.VER &&
-          permission.sectorCode,
-      )
-      .map((permission) => permission.sectorCode as SectorCode);
-    return sectors.length > 0 ? sectors : [];
   }
 
   private matchesVisibleSector(

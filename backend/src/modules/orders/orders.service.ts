@@ -9,9 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { FindOptionsWhere, ILike, In, Repository } from 'typeorm';
 import { AuthenticatedUser } from '../auth/types/authenticated-user.type';
 import { Article } from '../articles/entities/article.entity';
-import { OrderFabricUseType, SectorCode, StageExecutionType } from '../catalog/entities/catalog.enums';
-import { Stage } from '../catalog/entities/stage.entity';
-import { PartStageEvent } from './entities/part-stage-event.entity';
+import { OrderFabricUseType, SectorCode } from '../catalog/entities/catalog.enums';
 import { Fabric } from '../catalog/entities/fabric.entity';
 import { SizeCurveValue } from '../catalog/entities/size-curve-value.entity';
 import { SizeCurve } from '../catalog/entities/size-curve.entity';
@@ -140,12 +138,6 @@ export class OrdersService {
     });
 
     const saved = await this.ordersRepository.save(order);
-    const corteStage = await this.ordersRepository.manager.getRepository(Stage).findOneBy({ code: SectorCode.CORTE });
-    if (!corteStage) throw new NotFoundException('Etapa Corte no encontrada');
-    saved.parts[0].status = PartStatus.EN_PROCESO;
-    saved.parts[0].currentStage = corteStage;
-    await this.orderPartsRepository.save(saved.parts[0]);
-    await this.ordersRepository.manager.getRepository(PartStageEvent).save({ orderPart: saved.parts[0], stage: corteStage, executionType: StageExecutionType.INTERNO, startedAt: new Date(), performedBy: createdBy, note: 'Corte iniciado automáticamente al crear la orden.' });
     await this.preloadPartSupplies(saved.parts[0], article);
     return this.findOne(saved.id);
   }
@@ -589,7 +581,7 @@ export class OrdersService {
 
   private ensureSplitAllowed(stage: SectorCode | null): void {
     const allowed = [SectorCode.CORTE, SectorCode.CONFECCION, SectorCode.OJAL_BOTON, SectorCode.PLANCHA, SectorCode.TERMINACION];
-    if (!stage || !allowed.includes(stage)) {
+    if (stage !== null && !allowed.includes(stage)) {
       throw new BadRequestException('La division solo esta permitida en Corte, Confeccion, Ojal y Boton, Plancha o Terminacion');
     }
   }
